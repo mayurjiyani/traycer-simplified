@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traycer Simplified - Planning Layer for Coding Agents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .workflow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .workflow-step {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .workflow-step h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .workflow-step p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box pre {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.planned {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.passed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .list-item {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .list-item:hover {
+            border-color: #667eea;
+        }
+
+        .list-item h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .list-item p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Traycer Simplified</h1>
+            <p>Planning Layer for Coding Agents - Spec-Driven Development</p>
+        </header>
+
+        <div class="workflow">
+            <div class="workflow-step">
+                <h3>1. Intent → Spec</h3>
+                <p>Describe what you want to build. Traycer breaks it into phases and file-scoped plans.</p>
+            </div>
+            <div class="workflow-step">
+                <h3>2. Execute Anywhere</h3>
+                <p>Export the plan and hand it off to your preferred coding agent (Cursor, Claude Code, etc.)</p>
+            </div>
+            <div class="workflow-step">
+                <h3>3. Verify & Iterate</h3>
+                <p>Verify generated code against the plan, catch gaps, and iterate.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Step 1: Create a Project</h2>
+            <div class="form-group">
+                <label for="projectName">Project Name</label>
+                <input type="text" id="projectName" placeholder="My Awesome Project">
+            </div>
+            <div class="form-group">
+                <label for="projectDescription">Description</label>
+                <textarea id="projectDescription" placeholder="Describe your project..."></textarea>
+            </div>
+            <button onclick="createProject()">Create Project</button>
+            <div id="projectResult" class="result-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>Step 2: Create a Task</h2>
+            <div class="form-group">
+                <label for="projectSelect">Select Project</label>
+                <select id="projectSelect">
+                    <option value="">Loading projects...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="taskTitle">Task Title</label>
+                <input type="text" id="taskTitle" placeholder="Add authentication system">
+            </div>
+            <div class="form-group">
+                <label for="taskIntent">Developer Intent (What do you want to build?)</label>
+                <textarea id="taskIntent" placeholder="I want to add user authentication with email/password login, JWT tokens, and protected routes..."></textarea>
+            </div>
+            <button onclick="createTask()">Create Task</button>
+            <div id="taskResult" class="result-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>Step 3: Generate Plan</h2>
+            <div class="form-group">
+                <label for="taskSelect">Select Task</label>
+                <select id="taskSelect">
+                    <option value="">Loading tasks...</option>
+                </select>
+            </div>
+            <button onclick="generatePlan()">Generate Plan</button>
+            <div id="planResult" class="result-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>Step 4: View & Export Plan</h2>
+            <div class="form-group">
+                <label for="planSelect">Select Plan</label>
+                <select id="planSelect">
+                    <option value="">Select a plan...</option>
+                </select>
+            </div>
+            <button onclick="viewPlan()">View Plan Details</button>
+            <button onclick="exportPlan()">Export as Markdown</button>
+            <div id="planDetailsResult" class="result-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>Step 5: Verify Code Against Plan</h2>
+            <p style="color: #666; margin-bottom: 20px;">After implementing with your coding agent, verify the changes match the plan.</p>
+            <div class="form-group">
+                <label for="verifyPlanSelect">Select Plan</label>
+                <select id="verifyPlanSelect">
+                    <option value="">Select a plan...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Code Changes (Example JSON)</label>
+                <textarea id="codeChanges" style="min-height: 200px;">
+[
+  {
+    "filePath": "src/entities/user.entity.ts",
+    "action": "create",
+    "content": "import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';\n\n@Entity('users')\nexport class User {\n  @PrimaryGeneratedColumn('uuid')\n  id: string;\n\n  @Column()\n  email: string;\n\n  @Column()\n  password: string;\n}",
+    "description": "Created User entity"
+  },
+  {
+    "filePath": "src/modules/auth/auth.module.ts",
+    "action": "create",
+    "content": "import { Module } from '@nestjs/common';\n\n@Module({})\nexport class AuthModule {}",
+    "description": "Created AuthModule"
+  }
+]
+                </textarea>
+            </div>
+            <button onclick="verifyCode()">Verify Code</button>
+            <div id="verifyResult" class="result-box"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+
+        // Load projects and tasks on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProjects();
+            loadTasks();
+        });
+
+        async function createProject() {
+            const name = document.getElementById('projectName').value;
+            const description = document.getElementById('projectDescription').value;
+
+            if (!name) {
+                showResult('projectResult', 'error', 'Please enter a project name');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/projects`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, description })
+                });
+
+                const data = await response.json();
+                showResult('projectResult', 'success', `Project created successfully! ID: ${data.id}`);
+                loadProjects();
+
+                // Clear form
+                document.getElementById('projectName').value = '';
+                document.getElementById('projectDescription').value = '';
+            } catch (error) {
+                showResult('projectResult', 'error', `Error: ${error.message}`);
+            }
+        }
+
+        async function loadProjects() {
+            try {
+                const response = await fetch(`${API_BASE}/projects`);
+                const projects = await response.json();
+
+                const select = document.getElementById('projectSelect');
+                select.innerHTML = '<option value="">Select a project...</option>';
+
+                projects.forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = project.id;
+                    option.textContent = project.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading projects:', error);
+            }
+        }
+
+        async function createTask() {
+            const projectId = document.getElementById('projectSelect').value;
+            const title = document.getElementById('taskTitle').value;
+            const intent = document.getElementById('taskIntent').value;
+
+            if (!projectId || !title || !intent) {
+                showResult('taskResult', 'error', 'Please fill in all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ projectId, title, intent })
+                });
+
+                const data = await response.json();
+                showResult('taskResult', 'success', `Task created successfully! ID: ${data.id}`);
+                loadTasks();
+
+                // Clear form
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskIntent').value = '';
+            } catch (error) {
+                showResult('taskResult', 'error', `Error: ${error.message}`);
+            }
+        }
+
+        async function loadTasks() {
+            try {
+                const response = await fetch(`${API_BASE}/tasks`);
+                const tasks = await response.json();
+
+                const taskSelect = document.getElementById('taskSelect');
+                taskSelect.innerHTML = '<option value="">Select a task...</option>';
+
+                tasks.forEach(task => {
+                    const option = document.createElement('option');
+                    option.value = task.id;
+                    option.textContent = `${task.title} (${task.status})`;
+                    taskSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+            }
+        }
+
+        async function generatePlan() {
+            const taskId = document.getElementById('taskSelect').value;
+
+            if (!taskId) {
+                showResult('planResult', 'error', 'Please select a task');
+                return;
+            }
+
+            showResult('planResult', 'loading', 'Generating plan...');
+
+            try {
+                const response = await fetch(`${API_BASE}/planning/tasks/${taskId}/generate`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                showResult('planResult', 'success',
+                    `Plan generated successfully!\nPlan ID: ${data.planId}\nPhases: ${data.phasesCount}`);
+
+                loadPlans();
+            } catch (error) {
+                showResult('planResult', 'error', `Error: ${error.message}`);
+            }
+        }
+
+        async function loadPlans() {
+            try {
+                const response = await fetch(`${API_BASE}/tasks`);
+                const tasks = await response.json();
+
+                const planSelect = document.getElementById('planSelect');
+                const verifyPlanSelect = document.getElementById('verifyPlanSelect');
+
+                planSelect.innerHTML = '<option value="">Select a plan...</option>';
+                verifyPlanSelect.innerHTML = '<option value="">Select a plan...</option>';
+
+                tasks.forEach(task => {
+                    if (task.plans && task.plans.length > 0) {
+                        task.plans.forEach(plan => {
+                            const option1 = document.createElement('option');
+                            option1.value = plan.id;
+                            option1.textContent = `${task.title} - Plan`;
+                            planSelect.appendChild(option1);
+
+                            const option2 = document.createElement('option');
+                            option2.value = plan.id;
+                            option2.textContent = `${task.title} - Plan`;
+                            verifyPlanSelect.appendChild(option2);
+                        });
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading plans:', error);
+            }
+        }
+
+        async function viewPlan() {
+            const planId = document.getElementById('planSelect').value;
+
+            if (!planId) {
+                showResult('planDetailsResult', 'error', 'Please select a plan');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/planning/plans/${planId}`);
+                const plan = await response.json();
+
+                let html = `<h3>Plan Details</h3>`;
+                html += `<p><strong>Summary:</strong> ${plan.summary}</p>`;
+                html += `<h4>Phases:</h4>`;
+
+                plan.phases.forEach((phase, idx) => {
+                    html += `<div style="margin-top: 15px; padding: 15px; background: white; border-radius: 6px;">`;
+                    html += `<h5>${phase.name}</h5>`;
+                    html += `<p>${phase.description}</p>`;
+                    html += `<p><strong>Files to modify:</strong></p><ul>`;
+                    phase.fileInstructions.forEach(fi => {
+                        html += `<li><code>${fi.filePath}</code> - ${fi.action}</li>`;
+                    });
+                    html += `</ul></div>`;
+                });
+
+                document.getElementById('planDetailsResult').innerHTML = html;
+                document.getElementById('planDetailsResult').classList.add('show');
+            } catch (error) {
+                showResult('planDetailsResult', 'error', `Error: ${error.message}`);
+            }
+        }
+
+        async function exportPlan() {
+            const planId = document.getElementById('planSelect').value;
+
+            if (!planId) {
+                showResult('planDetailsResult', 'error', 'Please select a plan');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/planning/plans/${planId}/export`);
+                const data = await response.json();
+
+                const markdown = data.content;
+
+                // Download as file
+                const blob = new Blob([markdown], { type: 'text/markdown' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `plan-${planId}.md`;
+                a.click();
+
+                showResult('planDetailsResult', 'success', 'Plan exported successfully! Check your downloads.');
+            } catch (error) {
+                showResult('planDetailsResult', 'error', `Error: ${error.message}`);
+            }
+        }
+
+        async function verifyCode() {
+            const planId = document.getElementById('verifyPlanSelect').value;
+            const codeChangesText = document.getElementById('codeChanges').value;
+
+            if (!planId) {
+                showResult('verifyResult', 'error', 'Please select a plan');
+                return;
+            }
+
+            let codeChanges;
+            try {
+                codeChanges = JSON.parse(codeChangesText);
+            } catch (e) {
+                showResult('verifyResult', 'error', 'Invalid JSON format for code changes');
+                return;
+            }
+
+            showResult('verifyResult', 'loading', 'Verifying code against plan...');
+
+            try {
+                const response = await fetch(`${API_BASE}/planning/plans/${planId}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ codeChanges })
+                });
+
+                const result = await response.json();
+
+                let html = `<h3>Verification Result <span class="status ${result.isValid ? 'passed' : 'failed'}">${result.isValid ? 'PASSED' : 'FAILED'}</span></h3>`;
+                html += `<p><strong>Score:</strong> ${result.score}%</p>`;
+                html += `<p>${result.summary}</p>`;
+                html += `<pre>${result.report}</pre>`;
+
+                document.getElementById('verifyResult').innerHTML = html;
+                document.getElementById('verifyResult').classList.add('show');
+            } catch (error) {
+                showResult('verifyResult', 'error', `Error: ${error.message}`);
+            }
+        }
+
+        function showResult(elementId, type, message) {
+            const element = document.getElementById(elementId);
+
+            if (type === 'loading') {
+                element.innerHTML = `<div class="loading">${message}</div>`;
+            } else if (type === 'error') {
+                element.innerHTML = `<div class="error">${message}</div>`;
+            } else if (type === 'success') {
+                element.innerHTML = `<div class="success">${message.replace(/\n/g, '<br>')}</div>`;
+            }
+
+            element.classList.add('show');
+        }
+    </script>
+</body>
+</html>
